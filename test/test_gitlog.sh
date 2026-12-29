@@ -445,6 +445,17 @@ test_ccut() {
         "$(echo -e "oneS\ntwoS" | ccut 3)"
 }
 
+test_ccut_utf8() {
+    local red=$'\033[31m' reset=$'\033[0m'
+    # Exercise byte-oriented matching even with gawk in a UTF-8 locale.
+    assertEquals "A↑" "$(LC_ALL=C ccut 2 <<< 'A↑BC')"
+    assertEquals "é中😀" "$(ccut 3 <<< 'é中😀x')"
+    assertEquals "é${red}↑${reset}" "$(ccut 2 <<< "é${red}↑B")"
+    assertEquals "é" "$(ccut 1 <<< "é${red}B")"
+    assertEquals "${red}↑a${reset}"$'\né中\nAB' \
+        "$(printf '%s\n' "${red}↑ab" 'é中c' 'ABC' | ccut 2)"
+}
+
 test_nocolors_bash() {
     assertTrue "[ 'A' = $'\x41' ]"
     assert_nocolors nocolors
